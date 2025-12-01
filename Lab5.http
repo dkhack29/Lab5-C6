@@ -1,0 +1,104 @@
+@Lab5_HostAddress = http://localhost:5144
+
+### Public Endpoint - Rate limit: 200 requests/hour
+GET {{Lab5_HostAddress}}/public
+Accept: application/json
+
+### Premium Endpoint - Rate limit: 1000 requests/hour (requires Premium role)
+GET {{Lab5_HostAddress}}/premium
+Accept: application/json
+X-User-Role: Premium
+
+### Register User - Valid Request
+POST {{Lab5_HostAddress}}/register
+Content-Type: application/json
+
+{
+  "username": "john_doe",
+  "email": "john@example.com",
+  "password": "SecurePass123!"
+}
+
+### Register User - Test XSS Sanitization (script tag should be removed)
+POST {{Lab5_HostAddress}}/register
+Content-Type: application/json
+
+{
+  "username": "<script>alert('hack')</script>testuser",
+  "email": "test@example.com",
+  "password": "SecurePass123!"
+}
+
+### Register User - Invalid Username (too short)
+POST {{Lab5_HostAddress}}/register
+Content-Type: application/json
+
+{
+  "username": "ab",
+  "email": "test@example.com",
+  "password": "SecurePass123!"
+}
+
+### Register User - Invalid Username (special characters)
+POST {{Lab5_HostAddress}}/register
+Content-Type: application/json
+
+{
+  "username": "user@name",
+  "email": "test@example.com",
+  "password": "SecurePass123!"
+}
+
+### Register User - Invalid Email Format
+POST {{Lab5_HostAddress}}/register
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "email": "invalid-email",
+  "password": "SecurePass123!"
+}
+
+### Register User - Invalid Password (too short)
+POST {{Lab5_HostAddress}}/register
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "email": "test@example.com",
+  "password": "Pass1!"
+}
+
+### Register User - Invalid Password (no uppercase)
+POST {{Lab5_HostAddress}}/register
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "email": "test@example.com",
+  "password": "password123!"
+}
+
+### Register User - Invalid Password (no number)
+POST {{Lab5_HostAddress}}/register
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "email": "test@example.com",
+  "password": "Password!"
+}
+
+### Register User - Invalid Password (no special character)
+POST {{Lab5_HostAddress}}/register
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "email": "test@example.com",
+  "password": "Password123"
+}
+
+### Get All Users - Rate limit: 30 requests/minute
+GET {{Lab5_HostAddress}}/users
+Accept: application/json
